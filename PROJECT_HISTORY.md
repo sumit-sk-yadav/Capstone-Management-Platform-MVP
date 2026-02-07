@@ -42,12 +42,15 @@
     - Created `.venv` inside `backend/`.
     - Updated project structure references.
 
-### Feature: Registration Refactor
-- **Logic**: Split the generic registration page into three separate pages: `LearnerRegister`, `ProfessorRegister`, `AdminRegister`.
-- **Reason**: Requested by user to have distinct endpoints and frontend views for each role.
+### Feature: Premium UI Theme Integration
+- **Logic**: Implemented a comprehensive design system using Vanilla CSS variables.
+- **Reason**: To provide a professional, premium user experience based on the "Capstone Portal" reference.
 - **Changes**:
-    - Created `frontend/src/pages/LearnerRegister.tsx`.
-    - Created `frontend/src/pages/ProfessorRegister.tsx`.
-    - Created `frontend/src/pages/AdminRegister.tsx`.
-    - Updated `App.tsx` routes and `Home.tsx` navigation.
-    - Removed `Register.tsx`.
+    - Created `frontend/src/index.css` with dark theme design tokens.
+    - Built reusable `Card`, `Input`, and `Button` components in `frontend/src/components/ui/`.
+    - Created a shared `AuthLayout` for consistent header/footer across auth pages.
+    - Updated `Home`, `Login`, and `Dashboard` pages with the new theme.
+    - Refactored `LearnerRegister`, `ProfessorRegister`, and `AdminRegister` for visual consistency.
+    - Added missing Admin registration card to the `Home` page.
+    - Fixed field overflow in registration grids by applying `width: 100%` to inputs.
+    - Simplified Login page by removing all registration paths to prevent role confusion.
