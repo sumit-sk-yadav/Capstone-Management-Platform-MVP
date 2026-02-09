@@ -24,7 +24,7 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ children }) => {
             </main>
 
             <footer className="auth-footer">
-                <p>© 2024 University Capstone Management System. All rights reserved.</p>
+                <p>© 2026 Accredian. All rights reserved.</p>
                 <div className="footer-links">
                     <a href="#">Privacy Policy</a>
                     <span>•</span>

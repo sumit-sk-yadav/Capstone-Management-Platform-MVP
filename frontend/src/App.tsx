@@ -1,6 +1,6 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import Login from './pages/Login';
 import LearnerRegister from './pages/LearnerRegister';
 import ProfessorRegister from './pages/ProfessorRegister';
@@ -8,17 +8,7 @@ import AdminRegister from './pages/AdminRegister';
 import Dashboard from './pages/Dashboard';
 import Home from './pages/Home';
 
-const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { isAuthenticated } = useAuth();
-  const token = localStorage.getItem('accessToken');
-
-  // Simple check, context might take a moment to load if persisting, 
-  // but here we check token presence for immediate redirect prevention
-  if (!isAuthenticated && !token) {
-    return <Navigate to="/login" />;
-  }
-  return <>{children}</>;
-};
+import ProtectedRoute from './components/ProtectedRoute';
 
 const AppRoutes: React.FC = () => {
   return (

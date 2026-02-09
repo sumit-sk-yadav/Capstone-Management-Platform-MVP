@@ -8,10 +8,10 @@ const Home: React.FC = () => {
         <AuthLayout>
             <div style={{ maxWidth: '800px', width: '100%', textAlign: 'center' }}>
                 <h1 style={{ fontSize: '3.5rem', marginBottom: '1.5rem', background: 'linear-gradient(to right, #60a5fa, #2563eb)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-                    Streamline Your Capstone Journey
+                    Streamlining Your Capstone Journey
                 </h1>
                 <p style={{ fontSize: '1.25rem', color: 'var(--text-secondary)', marginBottom: '3rem', maxWidth: '600px', margin: '0 auto 3rem' }}>
-                    The ultimate management platform for learners, faculty, and administrators to collaborate on revolutionary projects.
+                    The management platform for learners, faculty, and administrators to collaborate on projects.
                 </p>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem', marginBottom: '4rem' }}>

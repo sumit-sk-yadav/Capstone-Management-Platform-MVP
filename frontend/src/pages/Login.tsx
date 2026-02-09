@@ -18,8 +18,10 @@ const Login: React.FC = () => {
         setError('');
         setLoading(true);
         try {
-            const response = await api.post('/auth/login/', { username, password });
-            login(response.data);
+            await api.post('/auth/login/', { username, password });
+            // Fetch user details after successful login (cookies are set)
+            const userResponse = await api.get('/auth/me/');
+            login(userResponse.data);
             navigate('/dashboard');
         } catch (err: any) {
             setError('Invalid credentials. Please try again.');
