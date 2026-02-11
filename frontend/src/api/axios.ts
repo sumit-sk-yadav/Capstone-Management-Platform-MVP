@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-    baseURL: 'http://localhost:3000/api',
+    baseURL: 'http://localhost:8000/api',
     headers: {
         'Content-Type': 'application/json',
     },
@@ -19,7 +19,7 @@ api.interceptors.response.use(
 
             try {
                 // Attempt to refresh the token
-                await axios.post('http://localhost:3000/api/auth/refresh/', {}, { withCredentials: true });
+                await axios.post('http://localhost:8000/api/auth/refresh/', {}, { withCredentials: true });
 
                 // Retry the original request
                 return api(originalRequest);

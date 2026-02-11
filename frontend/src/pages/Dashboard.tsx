@@ -2,10 +2,33 @@ import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Card, Button } from '../components/ui';
+import api from '../api/axios';
+import type { Team } from '../types';
+import TeamSection from '../components/TeamSection';
+import TeamSubmissions from '../components/TeamSubmissions';
 
 const Dashboard: React.FC = () => {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
+
+    const [team, setTeam] = React.useState<Team | null>(null);
+
+    React.useEffect(() => {
+        if (user?.role === 'LEARNER') {
+            api.get('/teams/my-team/')
+                .then(response => {
+                    setTeam(response.data);
+                })
+                .catch(error => {
+                    if (error.response && error.response.status === 404) {
+                        // User has no team assigned, this is expected
+                        setTeam(null);
+                    } else {
+                        console.error("Failed to fetch team:", error);
+                    }
+                });
+        }
+    }, [user]);
 
     const handleLogout = () => {
         logout();
@@ -50,6 +73,13 @@ const Dashboard: React.FC = () => {
                             </div>
                         </div>
                     </Card>
+
+                    {team && (
+                        <>
+                            <TeamSection team={team} />
+                            <TeamSubmissions />
+                        </>
+                    )}
 
                     <Card>
                         <h3 style={{ marginBottom: '1rem' }}>🚀 Current Activity</h3>
