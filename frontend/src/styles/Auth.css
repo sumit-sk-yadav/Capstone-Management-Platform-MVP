@@ -1,0 +1,44 @@
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 450px;
+    /* Constrain width */
+    margin: 0 auto;
+}
+
+.auth-title {
+    margin-bottom: 0.5rem;
+    font-size: 2rem;
+    color: var(--text-primary);
+}
+
+.auth-subtitle {
+    color: var(--text-secondary);
+    margin-bottom: 2.5rem;
+}
+
+.auth-form {
+    text-align: left;
+}
+
+.password-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.forgot-password-link {
+    font-size: 0.75rem;
+    color: var(--primary-blue);
+    text-decoration: none;
+}
+
+.submit-btn {
+    margin-top: 0.5rem;
+}

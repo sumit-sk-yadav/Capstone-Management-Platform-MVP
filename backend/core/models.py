@@ -76,10 +76,33 @@ class Task(models.Model):
     def __str__(self):
         return self.title
 
+import uuid
+import os
+from django.utils import timezone
+
+def submission_file_path(instance, filename):
+    """
+    Generates a secure file path for submissions:
+    submissions/YYYY/MM/DD/<uuid>.<ext>
+    """
+    ext = filename.split('.')[-1]
+    filename = f"{uuid.uuid4()}.{ext}"
+    return os.path.join('submissions', timezone.now().strftime('%Y/%m/%d'), filename)
+
 class Submission(models.Model):
     team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name='submissions')
     task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='submissions')
-    file_url = models.URLField(blank=True, null=True) # Or FileField if using real storage
+    file = models.FileField(upload_to=submission_file_path, null=True, blank=True)
+    uploader = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name='uploaded_submissions')
+    members_at_submission = models.ManyToManyField(User, related_name='submissions_as_member')
+    original_name = models.CharField(max_length=255, blank=True)
+    mime_type = models.CharField(max_length=100, blank=True)
+    size = models.PositiveIntegerField(null=True, blank=True)
+    # Keep file_url for backward compatibility or future external storage link if needed, 
+    # but strictly we might not need it if using FileField. The plan didn't explicitly say delete it, 
+    # so I'll leave it or replace it? The plan said "Update Submission model".
+    # I will keep `file_url` as legacy or alternative, but `file` is the main one now.
+    file_url = models.URLField(blank=True, null=True) 
     submitted_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -94,3 +117,49 @@ class Evaluation(models.Model):
 
     def __str__(self):
         return f"Evaluation for {self.submission}"
+
+class CapstoneDocument(models.Model):
+    title = models.CharField(max_length=255)
+    description = models.TextField(blank=True, null=True)
+    file_url = models.URLField() # Or FileField if using real storage
+    cohort = models.ForeignKey(Cohort, on_delete=models.CASCADE, related_name='documents')
+    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.title} ({self.cohort.name})"
+
+class Milestone(models.Model):
+    cohort = models.ForeignKey(Cohort, on_delete=models.CASCADE, related_name='milestones')
+    title = models.CharField(max_length=255)
+    description = models.TextField(blank=True, null=True)
+    order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['order']
+
+    def __str__(self):
+        return f"{self.title} ({self.cohort.name})"
+
+class MilestoneProgress(models.Model):
+    class Status(models.TextChoices):
+        NOT_STARTED = 'NOT_STARTED', _('Not Started')
+        IN_PROGRESS = 'IN_PROGRESS', _('In Progress')
+        COMPLETED = 'COMPLETED', _('Completed')
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='milestone_progress')
+    milestone = models.ForeignKey(Milestone, on_delete=models.CASCADE, related_name='progress')
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.NOT_STARTED,
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('user', 'milestone')
+
+    def __str__(self):
+        return f"{self.user.username} - {self.milestone.title}: {self.status}"
