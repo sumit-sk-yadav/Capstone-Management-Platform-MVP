@@ -54,3 +54,19 @@
     - Added missing Admin registration card to the `Home` page.
     - Fixed field overflow in registration grids by applying `width: 100%` to inputs.
     - Simplified Login page by removing all registration paths to prevent role confusion.
+
+### Feature: Merge Conflict Resolution & Feature Integration
+- **Logic**: Resolved conflicts between the dashboard redesign and the team/submission feature branch.
+- **Reason**: To integrate the new premium UI with the functional requirements for team management and file submissions.
+- **Changes**:
+    - **Backend**:
+        - Unified `TaskViewSet` to support role-based filtering and submission status annotation via `is_submitted`.
+        - Merged `TaskSerializer` to include all fields (`cohort`, `is_submitted`).
+        - Consolidates `urls.py` to support both router-based and specific endpoints.
+        - Resolved overlapping migrations for `Submission` and `Milestone` models.
+        - Verified logic with new unit tests for `TaskViewSet`.
+    - **Frontend**:
+        - Integrated `TeamSection` and `TeamSubmissions` components into the new `Dashboard.tsx` layout.
+        - Merged `index.css` to harmonize dark theme variables with dashboard layout constants.
+        - Updated `TasksCard` to correctly fetch tasks and display submission status.
+        - Consolidated `types.ts` for `Task`, `Team`, and `Submission` interfaces.
