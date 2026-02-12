@@ -7,6 +7,9 @@ from core.api.views.auth import (
     CookieTokenObtainPairView
 )
 from core.api.views.users import UserDetailView
+from core.api.views.tasks import TaskListView
+from core.api.views.documents import CapstoneDocumentView
+from core.api.views.progress import StudentProgressView
 
 urlpatterns = [
     path('auth/register/learner/', LearnerRegistrationView.as_view(), name='register_learner'),
@@ -15,4 +18,7 @@ urlpatterns = [
     path('auth/login/', CookieTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('auth/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('auth/me/', UserDetailView.as_view(), name='user_detail'),
+    path('student/tasks/', TaskListView.as_view(), name='student-tasks'),
+    path('students/capstone-document/', CapstoneDocumentView.as_view(), name='capstone-document'),
+    path('students/progress/', StudentProgressView.as_view(), name='student-progress'),
 ]

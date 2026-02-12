@@ -19,3 +19,12 @@ export interface AuthResponse {
     access: string;
     refresh: string;
 }
+
+export interface Task {
+    id: number;
+    title: string;
+    description: string;
+    deadline: string;
+    created_at: string;
+    status: 'Pending' | 'submitted' | 'locked'; // inferred, logic handled in component or based on submission existence
+}

@@ -94,3 +94,49 @@ class Evaluation(models.Model):
 
     def __str__(self):
         return f"Evaluation for {self.submission}"
+
+class CapstoneDocument(models.Model):
+    title = models.CharField(max_length=255)
+    description = models.TextField(blank=True, null=True)
+    file_url = models.URLField() # Or FileField if using real storage
+    cohort = models.ForeignKey(Cohort, on_delete=models.CASCADE, related_name='documents')
+    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.title} ({self.cohort.name})"
+
+class Milestone(models.Model):
+    cohort = models.ForeignKey(Cohort, on_delete=models.CASCADE, related_name='milestones')
+    title = models.CharField(max_length=255)
+    description = models.TextField(blank=True, null=True)
+    order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['order']
+
+    def __str__(self):
+        return f"{self.title} ({self.cohort.name})"
+
+class MilestoneProgress(models.Model):
+    class Status(models.TextChoices):
+        NOT_STARTED = 'NOT_STARTED', _('Not Started')
+        IN_PROGRESS = 'IN_PROGRESS', _('In Progress')
+        COMPLETED = 'COMPLETED', _('Completed')
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='milestone_progress')
+    milestone = models.ForeignKey(Milestone, on_delete=models.CASCADE, related_name='progress')
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.NOT_STARTED,
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('user', 'milestone')
+
+    def __str__(self):
+        return f"{self.user.username} - {self.milestone.title}: {self.status}"
