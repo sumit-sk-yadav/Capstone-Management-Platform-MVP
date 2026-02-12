@@ -16,7 +16,7 @@ const TasksCard: React.FC = () => {
     useEffect(() => {
         const fetchTasks = async () => {
             try {
-                const response = await api.get('/student/tasks/');
+                const response = await api.get('/tasks/');
                 setTasks(response.data);
             } catch (err) {
                 console.error('Failed to fetch tasks:', err);
