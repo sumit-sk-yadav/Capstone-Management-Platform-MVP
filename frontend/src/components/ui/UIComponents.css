@@ -5,7 +5,6 @@
     padding: 2.5rem;
     box-shadow: var(--shadow);
     width: 100%;
-    max-width: 480px;
 }
 
 .input-container {

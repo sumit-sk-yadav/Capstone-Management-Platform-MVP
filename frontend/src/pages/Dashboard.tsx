@@ -1,15 +1,17 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
-import { Card, Button } from '../components/ui';
+import { Button } from '../components/ui';
 import api from '../api/axios';
 import type { Team } from '../types';
 import TeamSection from '../components/TeamSection';
 import TeamSubmissions from '../components/TeamSubmissions';
+import Sidebar from '../components/Sidebar';
+import ProjectTasks from '../components/ProjectTasks';
+import LatestFeedback from '../components/LatestFeedback';
+import '../styles/Dashboard.css';
 
 const Dashboard: React.FC = () => {
-    const { user, logout } = useAuth();
-    const navigate = useNavigate();
+    const { user } = useAuth();
 
     const [team, setTeam] = React.useState<Team | null>(null);
 
@@ -21,7 +23,6 @@ const Dashboard: React.FC = () => {
                 })
                 .catch(error => {
                     if (error.response && error.response.status === 404) {
-                        // User has no team assigned, this is expected
                         setTeam(null);
                     } else {
                         console.error("Failed to fetch team:", error);
@@ -30,64 +31,41 @@ const Dashboard: React.FC = () => {
         }
     }, [user]);
 
-    const handleLogout = () => {
-        logout();
-        navigate('/login');
-    };
-
     return (
-        <div style={{ minHeight: '100vh', padding: '2rem' }}>
-            <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3rem', maxWidth: '1200px', margin: '0 auto 3rem' }}>
-                <div>
-                    <h1 style={{ fontSize: '1.5rem' }}>Dashboard</h1>
-                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Welcome back, {user?.first_name || user?.username}</p>
-                </div>
-                <Button onClick={handleLogout} variant="outline" style={{ width: 'auto' }}>Sign Out</Button>
-            </header>
+        <div className="dashboard-container">
+            <Sidebar />
 
-            <main style={{ maxWidth: '1200px', margin: '0 auto' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
-                    <Card>
-                        <h3 style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            👤 Profile Information
-                        </h3>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <span style={{ color: 'var(--text-secondary)' }}>Username:</span>
-                                <span>{user?.username}</span>
-                            </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <span style={{ color: 'var(--text-secondary)' }}>Email:</span>
-                                <span>{user?.email}</span>
-                            </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <span style={{ color: 'var(--text-secondary)' }}>Role:</span>
-                                <span style={{
-                                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
-                                    color: 'var(--primary-blue)',
-                                    padding: '2px 8px',
-                                    borderRadius: '4px',
-                                    fontWeight: '600',
-                                    fontSize: '0.75rem'
-                                }}>{user?.role}</span>
-                            </div>
+            <main className="dashboard-main">
+                <div className="dashboard-content">
+                    <header className="dashboard-header">
+                        <div className="header-title-group">
+                            <h4>Executive Dashboard</h4>
+                            <h1>Capstone Management</h1>
                         </div>
-                    </Card>
 
-                    {team && (
-                        <>
-                            <TeamSection team={team} />
-                            <TeamSubmissions />
-                        </>
-                    )}
+                        <div className="header-actions">
+                            <span className="project-status">
+                                Project Status: Phase 2 / Execution
+                            </span>
+                            <Button className="milestone-btn">
+                                Submit Milestone
+                            </Button>
+                        </div>
+                    </header>
 
-                    <Card>
-                        <h3 style={{ marginBottom: '1rem' }}>🚀 Current Activity</h3>
-                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-                            Your capstone projects and submissions will appear here once the coordinator sets up the active cohort.
-                        </p>
-                        <Button variant="outline" style={{ marginTop: '1.5rem' }}>View Projects</Button>
-                    </Card>
+                    <div className="dashboard-grid">
+                        {/* Left Column */}
+                        <div className="dashboard-column">
+                            <ProjectTasks />
+                            <LatestFeedback />
+                        </div>
+
+                        {/* Right Column */}
+                        <div className="dashboard-column">
+                            {team && <TeamSection team={team} />}
+                            {team && <TeamSubmissions />}
+                        </div>
+                    </div>
                 </div>
             </main>
         </div>

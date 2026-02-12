@@ -1,5 +1,6 @@
 import React from 'react';
 import './Layouts.css';
+import '../styles/Auth.css';
 
 interface AuthLayoutProps {
     children: React.ReactNode;

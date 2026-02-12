@@ -8,35 +8,39 @@ interface TeamSectionProps {
 
 const TeamSection: React.FC<TeamSectionProps> = ({ team }) => {
     return (
-        <Card>
-            <h3 style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                👥 My Team: {team.name}
+        <Card style={{ padding: '2.5rem' }}>
+            <h3 className="card-title" style={{ marginBottom: '2rem' }}>
+                Team Collaboration
             </h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
-                {team.members.map((member: TeamMember) => (
-                    <div
-                        key={member.id}
-                        style={{
-                            padding: '0.75rem',
-                            backgroundColor: 'var(--bg-secondary)',
-                            borderRadius: '8px',
-                            border: '1px solid var(--border-color)'
-                        }}
-                    >
-                        <div style={{ fontWeight: '600', marginBottom: '0.25rem' }}>
-                            {member.user.first_name || member.user.last_name
-                                ? `${member.user.first_name} ${member.user.last_name}`.trim()
-                                : member.user.username}
+
+            <div className="team-list">
+                {team.members.map((member: TeamMember, index) => (
+                    <div key={member.id} className="team-member">
+                        <div className="member-info-group">
+                            {/* Avatar Placeholder */}
+                            <div className="member-avatar" style={{
+                                backgroundImage: `url(https://ui-avatars.com/api/?name=${member.user.first_name}+${member.user.last_name}&background=random)`
+                            }}></div>
+
+                            <div>
+                                <div className="member-name">
+                                    {member.user.first_name} {member.user.last_name}
+                                </div>
+                                <div className="member-role">
+                                    {index === 0 ? 'Project Lead' : 'Team Member'} {/* Mock Role */}
+                                </div>
+                            </div>
                         </div>
-                        <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-                            @{member.user.username}
-                        </div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
-                            {member.user.email}
-                        </div>
+
+                        {/* Status Indicator */}
+                        <div className={`status-dot ${index % 2 === 0 ? 'active' : ''}`}></div>
                     </div>
                 ))}
             </div>
+
+            <button className="btn-directory">
+                Team Directory
+            </button>
         </Card>
     );
 };

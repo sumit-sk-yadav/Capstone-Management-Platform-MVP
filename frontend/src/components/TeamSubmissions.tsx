@@ -11,7 +11,9 @@ const TeamSubmissions: React.FC = () => {
     const [file, setFile] = useState<File | null>(null);
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [success, setSuccess] = useState<string | null>(null);
+
+    // Toggle for upload view to keep the card clean
+    const [showUpload, setShowUpload] = useState(false);
 
     useEffect(() => {
         fetchSubmissions();
@@ -54,13 +56,11 @@ const TeamSubmissions: React.FC = () => {
 
         setUploading(true);
         setError(null);
-        setSuccess(null);
 
         try {
             await UploadService.uploadFile(file, Number(selectedTaskId));
-            setSuccess("File uploaded successfully!");
             setFile(null);
-            // Reset file input manually if needed, or rely on key
+            setShowUpload(false); // Close upload after success
             fetchSubmissions();
         } catch (err: any) {
             console.error("Upload failed", err);
@@ -80,85 +80,87 @@ const TeamSubmissions: React.FC = () => {
     };
 
     return (
-        <Card>
-            <h3 style={{ marginBottom: '1.5rem' }}>📂 Team Submissions</h3>
-
-            {/* Upload Section */}
-            <div style={{ marginBottom: '2rem', padding: '1.5rem', backgroundColor: 'var(--bg-secondary)', borderRadius: '8px', border: '1px dashed var(--border-color)' }}>
-                <h4 style={{ marginBottom: '1rem', fontSize: '1rem' }}>Upload New Submission</h4>
-
-                <div style={{ display: 'grid', gap: '1rem', marginBottom: '1rem' }}>
-                    <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Select Task</label>
-                        <select
-                            value={selectedTaskId}
-                            onChange={(e) => setSelectedTaskId(Number(e.target.value))}
-                            style={{
-                                width: '100%',
-                                padding: '0.5rem',
-                                borderRadius: '6px',
-                                border: '1px solid var(--border-color)',
-                                backgroundColor: 'var(--bg-primary)',
-                                color: 'var(--text-primary)'
-                            }}
-                        >
-                            <option value="" disabled>Select a task...</option>
-                            {tasks.map(task => (
-                                <option key={task.id} value={task.id}>{task.title}</option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div>
-                        <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem' }}>Select File</label>
-                        <input
-                            type="file"
-                            onChange={handleFileChange}
-                            style={{ width: '100%' }}
-                        />
-                        <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
-                            Max size: 10MB. Allowed: PDF, ZIP, DOCX, TXT.
-                        </p>
-                    </div>
-                </div>
-
-                {error && <div style={{ color: 'var(--danger)', marginBottom: '1rem', fontSize: '0.875rem' }}>{error}</div>}
-                {success && <div style={{ color: 'var(--success)', marginBottom: '1rem', fontSize: '0.875rem' }}>{success}</div>}
-
-                <Button onClick={handleUpload} disabled={uploading || !file || !selectedTaskId}>
-                    {uploading ? 'Uploading...' : 'Upload Submission'}
-                </Button>
+        <Card style={{ padding: '0', overflow: 'hidden' }}>
+            <div className="card-header">
+                <h3 className="card-title">Recent Submissions</h3>
+                <button
+                    onClick={() => setShowUpload(!showUpload)}
+                    className="upload-toggle"
+                >
+                    {showUpload ? 'Cancel' : '+ New Upload'}
+                </button>
             </div>
 
-            {/* Submissions List */}
-            <div>
-                <h4 style={{ marginBottom: '1rem', fontSize: '1rem' }}>Recent Uploads</h4>
-                {submissions.length === 0 ? (
-                    <p style={{ color: 'var(--text-secondary)', fontStyle: 'italic' }}>No submissions yet.</p>
+            {/* Upload Section (Collapsible) */}
+            {showUpload && (
+                <div className="upload-section">
+                    <div style={{ marginTop: '1rem' }}>
+                        <div style={{ marginBottom: '1rem' }}>
+                            <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem', fontWeight: 500 }}>Select Task</label>
+                            <select
+                                value={selectedTaskId}
+                                onChange={(e) => setSelectedTaskId(Number(e.target.value))}
+                                style={{ width: '100%', padding: '0.5rem', borderRadius: '6px', border: '1px solid var(--input-border)' }}
+                            >
+                                <option value="" disabled>Select a task...</option>
+                                {tasks.map(task => (
+                                    <option key={task.id} value={task.id}>{task.title}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div style={{ marginBottom: '1rem' }}>
+                            <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem', fontWeight: 500 }}>Select File</label>
+                            <input type="file" onChange={handleFileChange} style={{ width: '100%' }} />
+                        </div>
+                        {error && <div style={{ color: 'var(--error-red)', marginBottom: '0.5rem', fontSize: '0.875rem' }}>{error}</div>}
+                        <Button onClick={handleUpload} disabled={uploading}>
+                            {uploading ? 'Uploading...' : 'Upload'}
+                        </Button>
+                    </div>
+                </div>
+            )}
+
+            <div className="submissions-list-container">
+                {submissions.length === 0 && !showUpload ? (
+                    <p className="no-submissions-text">No submissions yet.</p>
                 ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                        {submissions.map(sub => (
-                            <div key={sub.id} style={{
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                padding: '0.75rem',
-                                border: '1px solid var(--border-color)',
-                                borderRadius: '6px'
-                            }}>
-                                <div>
-                                    <div style={{ fontWeight: '500', marginBottom: '0.25rem' }}>{sub.file_name}</div>
-                                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                                        Uploaded by {sub.uploader_name} on {new Date(sub.submitted_at).toLocaleDateString()}
+                    <div className="submissions-list">
+                        {submissions.map((sub, index) => (
+                            <div key={sub.id} className="submission-item">
+                                {/* File Icon Placeholder */}
+                                <div className="file-icon">
+                                    📄
+                                </div>
+
+                                <div className="submission-info">
+                                    <div className="submission-name">{sub.file_name}</div>
+                                    <div className="submission-date">
+                                        {new Date(sub.submitted_at).toLocaleDateString()}
                                     </div>
                                 </div>
-                                <Button variant="outline" onClick={() => handleDownload(sub)} style={{ padding: '4px 12px', fontSize: '0.75rem' }}>
-                                    Download
-                                </Button>
+
+                                <div className={`submission-status ${index === 0 ? 'status-accepted' : 'status-review'}`}>
+                                    {index === 0 ? 'ACCEPTED' : 'IN REVIEW'}
+                                </div>
+
+                                <button onClick={() => handleDownload(sub)} className="download-btn">
+                                    ⬇️
+                                </button>
                             </div>
                         ))}
                     </div>
                 )}
+            </div>
+
+            {/* Storage Widget Mock */}
+            <div className="storage-widget">
+                <div className="storage-info">
+                    <div className="storage-icon">☁️</div>
+                    <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-secondary)' }}>Storage: 42% Used</span>
+                </div>
+                <button className="upload-toggle">
+                    Upgrade
+                </button>
             </div>
         </Card>
     );
